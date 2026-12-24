@@ -13,10 +13,6 @@ import (
 	"time"
 )
 
-// brokenAfter is how many failed checks in a row say a watch itself is broken: the shop may be
-// slow once, but three times means it has changed, or the event is gone.
-const brokenAfter = 3
-
 // Browser is what the radar needs of the shop; tests stand in for it.
 type Browser interface {
 	Browse(ctx context.Context, event string, path []string) (*Page, error)
@@ -184,7 +180,7 @@ func (r *Radar) notify(ctx context.Context, settings Settings, subject string, m
 }
 
 // apply takes in what a check found, and says what to notify of: tickets that became available,
-// a watch that broke, or one that works again.
+// or a shop that opened. A failed check is for the dashboard and the log only.
 func (r *Radar) apply(w *Watch, page *Page, err error, now time.Time) []Message {
 	w.Checked = now
 	if errors.Is(err, errNotOnSale) {
@@ -195,13 +191,6 @@ func (r *Radar) apply(w *Watch, page *Page, err error, now time.Time) []Message 
 		w.Error = err.Error()
 		w.Failures++
 		log.Printf("%s: check failed (%d): %v", w.Event, w.Failures, err)
-		if w.Failures == brokenAfter {
-			return []Message{{
-				Title: "Race Radar: check broken",
-				Text:  fmt.Sprintf("%s failed %d times in a row: %s", w.Event, brokenAfter, err),
-				URL:   w.Shop(), URLTitle: "Open ticket shop",
-			}}
-		}
 		return nil
 	}
 	var messages []Message
@@ -214,9 +203,6 @@ func (r *Radar) apply(w *Watch, page *Page, err error, now time.Time) []Message 
 	}
 	if page.URL != "" && w.URL == "" {
 		w.URL = page.URL
-	}
-	if w.Failures >= brokenAfter {
-		messages = append(messages, Message{Title: "Race Radar: works again", Text: w.Event + " can be checked again."})
 	}
 	before := map[string]bool{}
 	for _, t := range w.Tickets {

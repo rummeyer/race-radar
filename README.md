@@ -23,7 +23,7 @@ Raspberry Pi or any Linux box:
 | 🕒 **Before the shop opens** | Set a race up by hand — Singles, Open, Men, Friday — and be told when its shop opens; from then on it is watched like any other. |
 | 🗓️ **Races not announced yet** | Wait for `Berlin`: you're told when a race whose name contains it shows up, and again when its tickets go on sale. |
 | 📡 **A dashboard** | What is watched, what is sold out or available, what is being checked right now, when the next round is, and a live log. |
-| 🛟 **Tells you when it breaks** | Three failed checks in a row — the shop changed, the race is gone — and you get told, and again once it works. |
+| 🔕 **Only news** | Alerts are for tickets and races. A failed check shows on the dashboard and in its log, and sends nothing. |
 
 ## How it works
 
@@ -129,7 +129,7 @@ there even when it was gone by the time you looked.
   to the internet.
 - **Not too often.** Every 5 minutes is plenty and fair to the shops; 2 minutes is the least.
 - **Shops change.** The radar reads the shops' current pages. If HYROX's shop is rebuilt, checks
-  fail and you're told — then it needs an update here.
+  keep failing, which only the dashboard shows — then it needs an update here.
 - **It reads, it doesn't reserve.** You still have to be quick yourself.
 
 ## Development

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- No more alerts for failed checks, nor for working again: the dashboard and its log show them.
+- Checks no longer fail with *could not choose "Singles"*: since 17.12.2026 the shop draws its
+  choices anew just after showing them, and the click hit the moment without any. It is tried
+  again for up to 10 seconds now.
+
 ## 1.4.0 — 2026-11-24
 
 - A second look before an alert: a ticket counts as available only if it still is 3 seconds

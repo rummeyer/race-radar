@@ -184,7 +184,11 @@ func (s *Shop) Browse(parent context.Context, event string, path []string) (*Pag
 			return page, fmt.Errorf("the shop no longer offers %q", choice)
 		}
 		before := strings.Join(page.Options, "\n")
-		if err := chromedp.Run(ctx, chromedp.Evaluate(clickText(choice), &ok)); err != nil || !ok {
+		// The shop may draw its choices anew just after showing them (since 17.12.2026): for a
+		// moment there is nothing to click.
+		if err := poll(ctx, 10*time.Second, func() (bool, error) {
+			return ok, chromedp.Run(ctx, chromedp.Evaluate(clickText(choice), &ok))
+		}); err != nil {
 			return page, fmt.Errorf("could not choose %q", choice)
 		}
 		// The next step's options, or the tickets.

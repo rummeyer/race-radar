@@ -76,25 +76,25 @@ func TestTellsOnceWhenAWantedTicketComesBack(t *testing.T) {
 	}
 }
 
-func TestTellsOfABrokenCheckOnceAndOfItsRecovery(t *testing.T) {
+func TestAFailingCheckIsKeptButSendsNothing(t *testing.T) {
 	shop := &fakeShop{err: errors.New("no Buy Tickets button")}
 	r, sent, id := radarWith(t, shop)
 	for range 5 {
 		r.Check(context.Background(), id)
-	}
-	if len(*sent) != 1 || !strings.Contains((*sent)[0].Title, "broken") {
-		t.Fatalf("want one broken alert after %d failures, got %+v", brokenAfter, *sent)
 	}
 	if w := r.store.Read().Find(id); w.Failures != 5 || w.Error == "" {
 		t.Errorf("failures not kept: %+v", w)
 	}
 	shop.err, shop.page = nil, tickets(false, false)
 	r.Check(context.Background(), id)
-	if len(*sent) != 2 || !strings.Contains((*sent)[1].Title, "works again") {
-		t.Fatalf("want a works-again alert, got %+v", *sent)
+	if len(*sent) != 0 {
+		t.Fatalf("failing and working again are no news: %+v", *sent)
+	}
+	if w := r.store.Read().Find(id); w.Failures != 0 || w.Error != "" {
+		t.Errorf("failures not cleared: %+v", w)
 	}
 	entries, _, stats := r.log.Snapshot()
-	if stats.Checks != 6 || stats.Failures != 5 || stats.Alerts != 2 || entries[0].Kind != "alert" {
+	if stats.Checks != 6 || stats.Failures != 5 || stats.Alerts != 0 || entries[0].Kind != "check" {
 		t.Errorf("activity: %+v, newest %+v", stats, entries[0])
 	}
 }
